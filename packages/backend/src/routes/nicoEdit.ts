@@ -47,6 +47,11 @@ app.get("/watch/:id{.+}", async (c) => {
     replaceToExternal(js)
       .replace(/\/api\/watch/g, "/.proxy/nico/api-watch")
       .replace(/\/v1\/recommend\?/g, "/../../nico/nvapi-recommend?")
+      // Discord の shim が親 iframe の realm で作った関数も、実 DOM 要素に bind する。
+      .replace(
+        /(Reflect\.get\(\w+,\w+\);return )(\w+) instanceof Function(?=\?\(this\.bound\.has\()/g,
+        '$1typeof $2==="function"'
+      )
   )
 })
 app.post("/stella/v1/watch/:id{.+}", async (c) => {
